@@ -36,8 +36,29 @@ Một số thao tác nâng cao: **Ctrl + v** mở URL từ clipboard, **h** mở
 - Sửa các thiết lập phát lại, phụ đề, âm thanh, cache và ảnh chụp trong `mpv.conf`.
 - Sửa bố cục, kích cỡ và hành vi giao diện trong `script-opts/uosc.conf`. Để đổi kích cỡ tổng thể, chỉnh `scale` và `scale_fullscreen`.
 - Sửa phím tắt trong `input.conf`; mỗi dòng gồm phím, lệnh mpv hoặc script binding, và chú thích menu (nếu có).
-- Tùy chỉnh hồ sơ chất lượng hình ảnh trong `profiles.conf`. Hồ sơ `Fast`, `Balanced` và `HighQuality` có mức tải GPU khác nhau.
+- Chọn hồ sơ trong `mpv.conf` bằng tùy chọn `profile=`; các hồ sơ được định nghĩa trong `profiles.conf`.
 - Shader trong thư mục `shaders/` không tự bật mặc định. Chỉ bật shader phù hợp với GPU của bạn từ các binding đã chú thích trong `input.conf`.
+
+### Chọn profile theo video
+
+Profile **không tự đổi theo độ phân giải hay định dạng tệp**. Cấu hình hiện tại đặt `profile=Balanced`, nên mọi video bắt đầu bằng profile này trừ khi bạn chọn profile khác.
+
+| Profile | Phù hợp nhất khi | Điều cần biết |
+|---|---|---|
+| `Balanced` | Xem hằng ngày; video 720p–4K, nhất là khi độ phân giải gần với màn hình. Đây là lựa chọn khởi đầu nên dùng. | Dùng Lanczos cho luma, Catmull–Rom cho chroma, dithering và tính peak HDR. |
+| `HighQuality` | Nguồn SD/480p hoặc 720p cần phóng lên màn hình 1080p/4K; thử với anime hoặc nội dung nhiều nét khi GPU đủ mạnh. | Kế thừa `Balanced`, thêm shader RAVU/CfL và tinh chỉnh HDR. Có thể nặng GPU; shader không khôi phục chi tiết đã mất và đôi khi làm lộ nhiễu/artefact của nguồn kém. Với video 4K trên màn hình 4K, lợi ích upscale thường nhỏ. |
+| `Fast` | GPU yếu hoặc video đang rớt khung hình, giật hình. | Dùng bilinear, tắt dithering và tính peak HDR để giảm tải; chất lượng scale và xử lý HDR có thể giảm. Với HDR, ưu tiên `Balanced` trừ khi cần `Fast` để phát mượt. |
+
+Ví dụ: xem video 480p trên màn hình 4K thì có thể thử `HighQuality`; xem phim 1080p trên màn hình 1080p hoặc video 4K trên màn hình 4K thì bắt đầu với `Balanced`. Nếu video bị giật, thử `Fast`. So sánh bằng mắt vì chất lượng nguồn và GPU ảnh hưởng kết quả; profile upscale không thể tạo lại chi tiết gốc.
+
+Đổi lâu dài bằng cách sửa dòng `profile=Balanced` trong `mpv.conf` thành `profile=HighQuality` hoặc `profile=Fast`, rồi khởi động lại mpv. Có thể thử tạm thời bằng lệnh `apply-profile HighQuality` trong console. Các dòng preset ở phần Video của `input.conf` đang bị comment, nên hiện không có phím tắt đổi profile.
+
+### Các profile khác
+
+- `[interpolation-activate]` là profile điều kiện: áp dụng đồng bộ `video-sync=display-vdrop` khi bật interpolation bằng **Alt+i**; đây không phải preset tăng độ nét.
+- `[extension.gif]` tự lặp GIF và không lưu vị trí phát.
+- `[pip]` là chế độ hình-trong-hình, bật bằng **Alt+p**.
+- `[Downmix_Audio_5_1]` và `[Downmix_Audio_7_1]` trộn âm thanh vòm xuống stereo cho tai nghe/loa hai kênh. Phím bật các profile này đang bị comment trong `input.conf`; không cần dùng nếu hệ thống âm thanh của bạn đã nhận đúng 5.1/7.1.
 
 `mpv.conf` đặt giới hạn cache trước tối đa 1 GiB và cache lùi tối đa 500 MiB để hỗ trợ tua và lưu luồng. Mức dùng bộ nhớ thực tế thay đổi theo nội dung; nếu máy ít RAM, có thể giảm `demuxer-max-bytes` và `demuxer-max-back-bytes`, nhưng cache nhỏ hơn có thể hạn chế khả năng lưu luồng hoặc tua lại.
 
